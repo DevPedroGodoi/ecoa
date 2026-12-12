@@ -245,6 +245,12 @@ body.kid .btn{font-size:19px;min-height:54px}
 .hfst select{background:#2a2d31;border-color:#3a3e44;color:#fff;width:auto}
 .hfst .btn{background:#2a2d31;color:#fff;box-shadow:none}
 .hfst .btn.main{background:#ff4f2e}
+.hrow{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.hchip{min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid #3a3e44;background:transparent;color:#e9e9e6;font-weight:700;cursor:pointer}
+.hchip b{opacity:.7;margin-left:4px}
+.hchip[aria-pressed=true]{background:#fff;color:#16181b;border-color:#fff}
+.hnow{min-height:150px;display:grid;justify-items:center;align-content:center}
+.hfst .play.big{background:#ff4f2e;color:#fff;box-shadow:none}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -493,7 +499,7 @@ function burst(el){if(reduced)return;const r=(el||document.body).getBoundingClie
 /* ============ ROTEAMENTO ============ */
 const R={screen:'boot'};
 const V={};
-function go(screen,args={}){hush();if(H){H.on=false;H=null}if(dictH){dictH=null;try{dict?.stop()}catch(e){}}Object.assign(R,{screen},args);
+function go(screen,args={}){hush();stopHands();if(dictH){dictH=null;try{dict?.stop()}catch(e){}}Object.assign(R,{screen},args);
   const p=curP();document.body.classList.toggle('kid',!!p&&p.type==='kid'&&!['pick','parent','addp','welcome','gate'].includes(screen));
   (V[screen]||V.pick)();window.scrollTo(0,0)}
 const ACT={};
@@ -585,7 +591,7 @@ app.innerHTML=`<div class="wrap"><div class="top"><div class="brand">${IC.logo}E
 <div class="stats"><div class="card stat"><b>${mastered(P,ids)}<span style="font-size:.5em;color:var(--mute)"> / ${ids.length}</span></b><span>frases dominadas</span></div>
 <div class="card stat"><b>${Math.round(weekSum(P,'sp')/60)}</b><span>minutos falando nesta semana</span></div>
 <div class="card stat"><b>${weekSum(P,'reps')}</b><span>repetições em voz alta na semana</span>${weekBars(P)}</div></div>
-<div class="hf"><div><h3>Modo mãos livres</h3><p style="opacity:.8;margin-top:6px">Para o carro, a academia ou a cozinha: o app fala em português, você responde em inglês, e depois ouve a frase certa.</p></div><button class="btn" data-a="hands">Iniciar</button></div>
+<div class="hf"><div><h3>Ouvir no fone</h3><p style="opacity:.8;margin-top:6px">${(()=>{const n=handsIds('today').length;return n?`Ouça em sequência as ${n} frases que você estudou hoje, em português e inglês, sem tocar em nada.`:'Ouça em sequência as frases que você estudou, em português e inglês, sem tocar em nada.'})()} Funciona com a tela bloqueada: ideal para o carro ou a caminhada.</p></div><button class="btn" data-a="hands">Ouvir agora</button></div>
 <div><h2 style="font-size:24px;margin-bottom:6px">Temas</h2><p class="mute" style="margin-bottom:14px">Toque num tema para que as frases novas venham dele primeiro.</p>
 <div class="grid themes">${A_THEMES.map(t=>{const ti=t.items.map(x=>x.id);const m=mastered(P,ti);return `<button class="card theme ${P.focus===t.id?'on':''}" data-a="focus" data-id="${t.id}"><h3>${t.name}</h3><span class="mute small">${t.desc}</span><div class="row"><div class="bar"><i style="width:${m/ti.length*100}%"></i></div><span class="small" style="font-weight:700">${m}/${ti.length}</span></div>${P.focus===t.id?'<span class="small" style="font-weight:800;color:var(--brand2)">Em foco</span>':''}</button>`}).join('')}</div></div>
 </div></section>`}
@@ -709,7 +715,7 @@ function finish(){const p=curP(),P=prog(p);save();
     setTimeout(()=>burst($('.tico')),200);say('Great job!',{rate:.9})}
   else{const acc=L.st.n?Math.round(L.st.ok/L.st.n*100):0;app.innerHTML=`<div class="lesson"><div class="stage" style="max-width:640px"><span class="tag">Sessão concluída</span><h1 style="font-size:clamp(34px,6vw,48px)">Bom trabalho, ${esc(p.name)}.</h1>
     <div class="stats" style="width:100%"><div class="card stat"><b>${L.st.nw}</b><span>frases novas</span></div><div class="card stat"><b>${L.st.rv}</b><span>revisões</span></div><div class="card stat"><b>${acc}%</b><span>lembradas</span></div></div>
-    <p class="mute">Sequência: ${streak(P)} ${streak(P)===1?'dia':'dias'}. As frases que você esqueceu voltam amanhã.</p></div><div class="foot"><button class="btn main" data-a="go" data-to="home">Voltar ao início</button></div></div>`}
+    <p class="mute">Sequência: ${streak(P)} ${streak(P)===1?'dia':'dias'}. As frases que você esqueceu voltam amanhã.</p></div><div class="foot" style="gap:10px;flex-wrap:wrap"><button class="btn" data-a="go" data-to="home">Voltar ao início</button><button class="btn main" data-a="hands">Ouvir as frases de hoje no fone</button></div></div>`}
 }
 
 V.limit=()=>{app.innerHTML=`<div class="lesson"><div class="stage">${tico('" style="width:170px')}<h1 style="font-size:clamp(30px,5vw,42px)">Ótimo trabalho hoje!</h1><p class="pt" style="color:var(--ink)">O tempo de inglês de hoje acabou. Descansar ajuda o cérebro a guardar o que você aprendeu. Até amanhã!</p></div><div class="foot"><button class="btn main" data-a="go" data-to="home">Voltar</button></div></div>`};
@@ -746,28 +752,87 @@ function gEnd(){const P=prog(curP());P.stars+=G.stars;const perfect=G.miss===0;c
   app.innerHTML=`<div class="lesson"><div class="stage">${tico('bob" style="width:160px')}<h1 style="font-size:clamp(32px,6vw,46px)">${perfect?'Sem nenhum erro!':'Muito bem!'}</h1><div class="starburst">${IC.star}<span style="font-weight:800;align-self:center">+${G.stars}</span></div>${s?`<p class="pt" style="color:var(--ink)">Adesivo novo para o álbum!</p><span class="st" style="width:100px;height:100px;font-size:60px">${s}</span>`:''}</div><div class="foot" style="gap:10px;flex-wrap:wrap"><button class="btn" data-a="go" data-to="home">Voltar ao mapa</button><button class="btn main" data-a="game" data-g="${G.g}">Jogar de novo</button></div></div>`;
   setTimeout(()=>burst($('.tico')),200)}
 
-/* ============ MÃOS LIVRES ============ */
-let H=null;
-ACT.hands=()=>{const p=curP(),P=prog(p);let ids=Object.keys(P.cards).filter(id=>ALL[id]&&!ALL[id].k);if(ids.length<4)ids=[...new Set([...ids,...A_THEMES[0].items.map(x=>x.id)])];
-  go('hands');H={list:shuffle(ids),i:0,on:false,gap:4,rate:1,phase:'idle',tok:0};drawHands()};
+/* ============ OUVIR NO FONE (mãos livres) ============
+   Monta UMA faixa de áudio contínua (WAV) com as frases escolhidas: continua tocando com a tela bloqueada
+   e responde aos botões do fone / tela de bloqueio (Media Session). */
+let H=null;const decCache={};
+const GAPS={listen:{c:.9,m:1.5,l:2.4},talk:{c:3,m:4.5,l:6}};
+const SELS=[['today','Frases de hoje'],['week','Últimos 7 dias'],['all','Todas as aprendidas']];
+function handsIds(sel){const P=prog(curP()),t=today(),w=addDays(t,-6);
+  return Object.keys(P.cards).filter(id=>{const x=ALL[id],c=P.cards[id];if(!x||x.k)return false;return sel==='all'||(sel==='today'?c.seen===t:(c.seen||'')>=w)})}
+function stopHands(){if(!H)return;H.tok++;H.on=false;try{H.a&&H.a.pause()}catch(e){}if(H.url)URL.revokeObjectURL(H.url);H=null;
+  try{const ms=navigator.mediaSession;if(ms){ms.metadata=null;['play','pause','nexttrack','previoustrack'].forEach(k=>ms.setActionHandler(k,null))}}catch(e){}}
+ACT.hands=()=>{const sel=SELS.map(x=>x[0]).find(k=>handsIds(k).length)||null;
+  go('hands');H={sel:sel||'all',sample:!sel,mode:'listen',gap:'m',loop:true,mix:false,st:'idle',a:null,url:null,segs:[],cur:-1,k:'',tok:0,msg:''};drawHands();prepare()};
 V.hands=()=>{};
-function drawHands(){if(!H)return;const x=ALL[H.list[H.i%H.list.length]];const ph={idle:'Pronto para começar',pt:'Ouça em português',you:'Sua vez: diga em inglês',en:'Frase em inglês',rep:'Repita em voz alta'}[H.phase];
-  app.innerHTML=`<div class="hfst"><div class="lt"><button class="x" data-a="go" data-to="home" aria-label="Sair">×</button><span style="flex:1;font-weight:800">Mãos livres</span><span class="cnt" style="color:#b9bcc2">${H.i%H.list.length+1}/${H.list.length}</span></div>
-  <div class="stage"><span class="phase ${H.phase==='you'||H.phase==='rep'?'you':''}">${ph}</span><p class="pt" style="font-size:24px">${H.phase==='idle'?'O app fala a frase em português, faz uma pausa para você responder em inglês, e depois fala a frase certa para você repetir.':esc(x.pt)}</p>
-  <p class="en" style="min-height:1.2em">${['en','rep'].includes(H.phase)?esc(x.en):''}</p>
-  <div class="row" style="justify-content:center"><button class="btn main" data-a="hplay">${H.on?'Pausar':'Começar'}</button><button class="btn" data-a="hskip">Próxima</button></div>
-  <div class="row" style="justify-content:center"><label class="row small" for="hgap">Pausa<select id="hgap">${[3,4,6].map(v=>`<option value="${v}" ${H.gap===v?'selected':''}>${v} s</option>`).join('')}</select></label><label class="row small" for="hrate">Velocidade<select id="hrate">${[[.8,'Lenta'],[1,'Normal'],[1.15,'Rápida']].map(([v,l])=>`<option value="${v}" ${H.rate===v?'selected':''}>${l}</option>`).join('')}</select></label></div>
-  <p class="small" style="color:#8d9198">Dica: coloque o celular no bolso ou no suporte do carro e responda em voz alta.</p></div></div>`;
-  $('#hgap').onchange=e=>{H.gap=+e.target.value};$('#hrate').onchange=e=>{H.rate=+e.target.value}}
-async function handsLoop(tok){const alive=()=>H&&H.on&&H.tok===tok;
-  while(alive()){const x=ALL[H.list[H.i%H.list.length]];
-    H.phase='pt';drawHands();await say(x.pt,{lang:'pt'});if(!alive())return;
-    H.phase='you';drawHands();await wait(H.gap*1000);if(!alive())return;
-    H.phase='en';drawHands();await say(x.en,{rate:H.rate});if(!alive())return;
-    H.phase='rep';drawHands();await wait(H.gap*800);if(!alive())return;spoke(x.en);spoke(x.en);
-    H.i++;if(H.i%4===0)save()}}
-ACT.hplay=()=>{if(!H)return;if(H.on){H.on=false;H.tok++;hush();H.phase='idle';save();drawHands();return}H.on=true;H.tok++;handsLoop(H.tok)};
-ACT.hskip=()=>{if(!H)return;hush();H.i++;if(H.on){H.tok++;handsLoop(H.tok)}else drawHands()};
+function hIds(){return H.sample?A_THEMES[0].items.slice(0,6).map(x=>x.id):handsIds(H.sel)}
+const fmtDur=s=>{s=Math.round(s);const m=Math.floor(s/60);return m?`${m} min ${s%60} s`:`${s} s`};
+function drawHands(){if(!H)return;const n=SELS.map(([k])=>handsIds(k).length);
+  const chip=(k,v,l,on)=>`<button class="hchip" data-a="hopt" data-k="${k}" data-v="${v}" aria-pressed="${on}">${l}</button>`;
+  app.innerHTML=`<div class="hfst"><div class="lt"><button class="x" data-a="go" data-to="home" aria-label="Sair">×</button><span style="flex:1;font-weight:800;font-size:18px">Ouvir no fone</span></div>
+  <div class="stage" style="gap:18px">
+  <div class="hrow">${SELS.map(([k,l],i)=>chip('sel',k,`${l} <b>${n[i]}</b>`,!H.sample&&H.sel===k)).join('')}</div>
+  ${H.sample?'<p class="small" style="color:#b9bcc2">Você ainda não estudou frases. Por enquanto tocam frases de exemplo do tema Básico.</p>':''}
+  <div class="hrow">${chip('mode','listen','Só ouvir',H.mode==='listen')}${chip('mode','talk','Responder em voz alta',H.mode==='talk')}</div>
+  <p class="small" style="color:#b9bcc2;max-width:30em">${H.mode==='listen'?'Português, inglês, inglês de novo, e a próxima frase.':'Português, pausa para você dizer em inglês, a frase certa, e pausa para repetir.'}</p>
+  <div id="hnow" class="hnow"></div>
+  <div class="row" style="justify-content:center;gap:16px"><button class="btn" data-a="hjump" data-d="-1" aria-label="Frase anterior">‹</button><button class="play big" id="hpb" data-a="hplay" aria-label="Tocar ou pausar"></button><button class="btn" data-a="hjump" data-d="1" aria-label="Próxima frase">›</button></div>
+  <p id="hst" class="small" style="color:#b9bcc2;font-weight:700"></p>
+  <div class="hrow">${chip('gap','c','Pausas curtas',H.gap==='c')}${chip('gap','m','Médias',H.gap==='m')}${chip('gap','l','Longas',H.gap==='l')}</div>
+  <div class="hrow">${chip('mix',H.mix?0:1,'Misturar a ordem',H.mix)}${chip('loop',H.loop?0:1,'Repetir sem parar',H.loop)}</div>
+  <p class="small" style="color:#8d9198;max-width:32em">Pode bloquear a tela e guardar o celular: o áudio continua. Pause e avance pelos botões do fone ou da tela de bloqueio.</p>
+  </div></div>`;updNow();updStatus()}
+function updStatus(){if(!H)return;const b=$('#hpb'),st=$('#hst');if(!b)return;const playing=H.a&&!H.a.paused;
+  b.innerHTML=playing?'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1.5" fill="currentColor"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
+  b.classList.toggle('load',H.st==='prep');b.disabled=H.st==='prep'||H.st==='empty';
+  st.textContent=H.st==='prep'?(H.msg||'Preparando o áudio…'):H.st==='empty'?'Nenhuma frase para tocar.':(()=>{const n=H.st==='legacy'?H.list.length:H.segs.length;return [n+(n===1?' frase':' frases'),H.st==='ready'&&H.total?fmtDur(H.total):'',H.loop?'repete sem parar':''].filter(Boolean).join(' · ')})()}
+function updNow(){const el=$('#hnow');if(!el||!H)return;const sg=H.segs[H.cur];
+  if(!sg){el.innerHTML=`<span class="phase">${H.st==='prep'?'Preparando…':'Pronto para tocar'}</span><p class="pt" style="font-size:20px;margin-top:10px">Coloque o fone e toque no play.</p>`;return}
+  const x=ALL[sg.id],k=H.k;const lab={pt:'Português',gap:'',en:'Inglês',en2:'Inglês de novo',you:'Sua vez: diga em inglês',rep:'Repita em voz alta'}[k]||'';
+  el.innerHTML=`<span class="phase ${k==='you'||k==='rep'?'you':''}">${lab||'&nbsp;'}</span><p class="pt" style="font-size:22px;margin-top:10px">${esc(x.pt)}</p><p class="en" style="margin-top:6px;min-height:1.2em">${k==='pt'||k==='you'?'':esc(x.en)}</p><p class="small" style="color:#8d9198;margin-top:6px">${H.cur+1} de ${H.segs.length}</p>`}
+async function dec(f){if(decCache[f])return decCache[f];const r=await fetch('audio/'+f);if(!r.ok)throw new Error('fetch');const buf=await r.arrayBuffer();
+  const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;const ctx=new OC(1,1,24000);
+  const ab=await new Promise((res,rej)=>{const p=ctx.decodeAudioData(buf,res,rej);if(p&&p.then)p.then(res,rej)});return decCache[f]=ab.getChannelData(0).slice()}
+function wav(pcm,sr){const b=new ArrayBuffer(44+pcm.length*2),v=new DataView(b);const ws=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+  ws(0,'RIFF');v.setUint32(4,36+pcm.length*2,true);ws(8,'WAVE');ws(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);ws(36,'data');v.setUint32(40,pcm.length*2,true);
+  for(let i=0,o=44;i<pcm.length;i++,o+=2){const x=Math.max(-1,Math.min(1,pcm[i]));v.setInt16(o,x<0?x*32768:x*32767,true)}return new Blob([b],{type:'audio/wav'})}
+async function prepare(resume){if(!H)return;const tok=++H.tok;const wasOn=resume&&H.a&&!H.a.paused;if(H.a)H.a.pause();H.st='prep';H.msg='';H.cur=-1;H.segs=[];updNow();updStatus();
+  let ids=hIds();if(H.mix)ids=shuffle(ids);
+  const items=ids.map(id=>{const x=ALL[id],p=AUD['p|'+x.pt],e=AUD['n|'+x.en];return p&&e?[id,p[0],e[0]]:null}).filter(Boolean);
+  if(!items.length){H.st='empty';updStatus();return}
+  try{const sr=24000,g=GAPS[H.mode][H.gap],parts=[],segs=[];let t=0,n=0;
+    for(const [id,pf,ef] of items){const [bp,be]=await Promise.all([dec(pf),dec(ef)]);if(!H||H.tok!==tok)return;
+      H.msg=`Preparando o áudio: ${++n} de ${items.length}`;updStatus();
+      const seq=H.mode==='listen'?[['pt',bp],['gap',.7],['en',be],['gap',g],['en2',be],['gap',g+.8]]:[['pt',bp],['you',g],['en',be],['rep',g*.8],['gap',.9]];
+      const s0=t,sub=[];for(const [k,v] of seq){const len=typeof v==='number'?Math.round(v*sr):v.length;sub.push({k,s:t/sr,e:(t+len)/sr});parts.push(typeof v==='number'?len:v);t+=len}
+      segs.push({id,s:s0/sr,e:t/sr,sub})}
+    const pcm=new Float32Array(t);let o=0;for(const q of parts){if(typeof q==='number')o+=q;else{pcm.set(q,o);o+=q.length}}
+    if(H.url)URL.revokeObjectURL(H.url);H.url=URL.createObjectURL(wav(pcm,sr));H.segs=segs;H.total=t/sr;
+    const a=H.a||(H.a=new Audio());a.src=H.url;a.loop=H.loop;a.preload='auto';
+    a.ontimeupdate=()=>{if(!H)return;const ct=a.currentTime,i=H.segs.findIndex(x=>ct>=x.s&&ct<x.e);if(i<0)return;const k=(H.segs[i].sub.find(x=>ct>=x.s&&ct<x.e)||{}).k||'';
+      if(i!==H.cur||k!==H.k){if(k==='rep'&&H.k!=='rep')spoke(ALL[H.segs[i].id].en);H.cur=i;H.k=k;updNow()}};
+    a.onplay=a.onpause=a.onended=()=>{updStatus();if(a.paused)save()};
+    H.st='ready';mediaSess();updStatus();if(wasOn)a.play().catch(()=>{});
+  }catch(e){if(!H||H.tok!==tok)return;H.st='legacy';H.list=items.map(x=>x[0]);updStatus()}}
+function mediaSess(){try{const ms=navigator.mediaSession;if(!ms||!window.MediaMetadata)return;
+  ms.metadata=new MediaMetadata({title:H.sample?'Frases de exemplo':SELS.find(x=>x[0]===H.sel)[1],artist:'Ecoa inglês',album:'Ouvir no fone'});
+  ms.setActionHandler('play',()=>H?.a?.play());ms.setActionHandler('pause',()=>H?.a?.pause());
+  ms.setActionHandler('nexttrack',()=>hjump(1));ms.setActionHandler('previoustrack',()=>hjump(-1))}catch(e){}}
+function hjump(d){if(!H||!H.a||!H.segs.length)return;if(H.st==='legacy'){H.i=(H.i||0)+d;return}const i=((H.cur<0?0:H.cur)+d+H.segs.length)%H.segs.length;H.a.currentTime=H.segs[i].s+.01;H.cur=-1;H.a.ontimeupdate?.()}
+ACT.hjump=b=>hjump(+b.dataset.d);
+ACT.hplay=()=>{if(!H)return;hush();
+  if(H.st==='legacy'){if(H.on){H.on=false;H.tok++;hush();updStatus();return}H.on=true;legacyLoop(++H.tok);return}
+  if(H.st!=='ready')return;if(H.a.paused)H.a.play().catch(()=>toast('Toque no play de novo para começar'));else H.a.pause()};
+ACT.hopt=b=>{if(!H)return;const k=b.dataset.k;let v=b.dataset.v;if(k==='mix'||k==='loop')v=v==='1';
+  if(k==='sel'){H.sample=false}H[k]=v;if(k==='loop'){if(H.a)H.a.loop=v;drawHands();return}drawHands();prepare(true)};
+/* reserva: se o navegador não conseguir montar a faixa, toca frase a frase */
+async function legacyLoop(tok){const alive=()=>H&&H.on&&H.tok===tok;const g=GAPS[H.mode][H.gap];H.i=H.i||0;
+  while(alive()){const id=H.list[H.i%H.list.length],x=ALL[id];H.segs=H.list.map(i=>({id:i}));H.cur=H.i%H.list.length;
+    H.k='pt';updNow();await say(x.pt,{lang:'pt'});if(!alive())return;
+    H.k=H.mode==='talk'?'you':'gap';updNow();await wait((H.mode==='talk'?g:.7)*1000);if(!alive())return;
+    H.k='en';updNow();await say(x.en);if(!alive())return;
+    H.k=H.mode==='talk'?'rep':'en2';updNow();if(H.mode==='talk'){spoke(x.en);await wait(g*800)}else{await wait(g*1000);if(!alive())return;await say(x.en)}
+    if(!alive())return;await wait(900);H.i++;if(!H.loop&&H.i>=H.list.length){H.on=false;updStatus();return}}}
 
 /* ============ INÍCIO ============ */
 function start(data){const local=loadLocal();S=local||data?.S||blank();if(!S.prog)S.prog={};go(S.family?'pick':'welcome');connectDb()}
