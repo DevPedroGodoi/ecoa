@@ -760,7 +760,7 @@ const GAPS={listen:{c:.9,m:1.5,l:2.4},talk:{c:3,m:4.5,l:6}};
 const SELS=[['today','Frases de hoje'],['week','Últimos 7 dias'],['all','Todas as aprendidas']];
 function handsIds(sel){const P=prog(curP()),t=today(),w=addDays(t,-6);
   return Object.keys(P.cards).filter(id=>{const x=ALL[id],c=P.cards[id];if(!x||x.k)return false;return sel==='all'||(sel==='today'?c.seen===t:(c.seen||'')>=w)})}
-function stopHands(){if(!H)return;H.tok++;H.on=false;try{H.a&&H.a.pause()}catch(e){}if(H.url)URL.revokeObjectURL(H.url);H=null;
+function stopHands(){if(!H)return;H.wake=false;wakeSet();H.tok++;H.on=false;try{H.a&&H.a.pause()}catch(e){}if(H.url)URL.revokeObjectURL(H.url);H=null;
   try{const ms=navigator.mediaSession;if(ms){ms.metadata=null;['play','pause','nexttrack','previoustrack'].forEach(k=>ms.setActionHandler(k,null))}}catch(e){}}
 ACT.hands=()=>{const sel=SELS.map(x=>x[0]).find(k=>handsIds(k).length)||null;
   go('hands');H={sel:sel||'all',sample:!sel,mode:'listen',gap:'m',loop:true,mix:false,st:'idle',a:null,url:null,segs:[],cur:-1,k:'',tok:0,msg:''};drawHands();prepare()};
@@ -779,8 +779,8 @@ function drawHands(){if(!H)return;const n=SELS.map(([k])=>handsIds(k).length);
   <div class="row" style="justify-content:center;gap:16px"><button class="btn" data-a="hjump" data-d="-1" aria-label="Frase anterior">‹</button><button class="play big" id="hpb" data-a="hplay" aria-label="Tocar ou pausar"></button><button class="btn" data-a="hjump" data-d="1" aria-label="Próxima frase">›</button></div>
   <p id="hst" class="small" style="color:#b9bcc2;font-weight:700"></p>
   <div class="hrow">${chip('gap','c','Pausas curtas',H.gap==='c')}${chip('gap','m','Médias',H.gap==='m')}${chip('gap','l','Longas',H.gap==='l')}</div>
-  <div class="hrow">${chip('mix',H.mix?0:1,'Misturar a ordem',H.mix)}${chip('loop',H.loop?0:1,'Repetir sem parar',H.loop)}</div>
-  <p class="small" style="color:#8d9198;max-width:32em">Pode bloquear a tela e guardar o celular: o áudio continua. Pause e avance pelos botões do fone ou da tela de bloqueio.</p>
+  <div class="hrow">${chip('mix',H.mix?0:1,'Misturar a ordem',H.mix)}${chip('loop',H.loop?0:1,'Repetir sem parar',H.loop)}${'wakeLock' in navigator?chip('wake',H.wake?0:1,'Manter a tela acesa',!!H.wake):''}</div>
+  <p class="small" style="color:#8d9198;max-width:32em">${INC?'Dentro do app do Claude, o áudio pausa quando a tela bloqueia. Use "Manter a tela acesa", ou abra a versão do navegador para ouvir com a tela bloqueada.':'Pode bloquear a tela e guardar o celular: o áudio continua. Pause e avance pelos botões do fone ou da tela de bloqueio.'}</p>
   </div></div>`;updNow();updStatus()}
 function updStatus(){if(!H)return;const b=$('#hpb'),st=$('#hst');if(!b)return;const playing=H.a&&!H.a.paused;
   b.innerHTML=playing?'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1.5" fill="currentColor"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
@@ -820,10 +820,16 @@ function mediaSess(){try{const ms=navigator.mediaSession;if(!ms||!window.MediaMe
   ms.setActionHandler('nexttrack',()=>hjump(1));ms.setActionHandler('previoustrack',()=>hjump(-1))}catch(e){}}
 function hjump(d){if(!H||!H.a||!H.segs.length)return;if(H.st==='legacy'){H.i=(H.i||0)+d;return}const i=((H.cur<0?0:H.cur)+d+H.segs.length)%H.segs.length;H.a.currentTime=H.segs[i].s+.01;H.cur=-1;H.a.ontimeupdate?.()}
 ACT.hjump=b=>hjump(+b.dataset.d);
+/* manter a tela acesa enquanto o modo "Ouvir no fone" estiver aberto */
+let wlock=null;
+async function wakeSet(){try{if(H&&H.wake){if(!wlock||wlock.released){wlock=await navigator.wakeLock.request('screen')}}else if(wlock){await wlock.release();wlock=null}}
+  catch(e){if(H&&H.wake){H.wake=false;drawHands();toast('Este aparelho não deixou manter a tela acesa aqui.')}}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&H&&H.wake)wakeSet()});
 ACT.hplay=()=>{if(!H)return;hush();
   if(H.st==='legacy'){if(H.on){H.on=false;H.tok++;hush();updStatus();return}H.on=true;legacyLoop(++H.tok);return}
   if(H.st!=='ready')return;if(H.a.paused)H.a.play().catch(()=>toast('Toque no play de novo para começar'));else H.a.pause()};
-ACT.hopt=b=>{if(!H)return;const k=b.dataset.k;let v=b.dataset.v;if(k==='mix'||k==='loop')v=v==='1';
+ACT.hopt=b=>{if(!H)return;const k=b.dataset.k;let v=b.dataset.v;if(k==='mix'||k==='loop'||k==='wake')v=v==='1';
+  if(k==='wake'){H.wake=v;wakeSet();drawHands();return}
   if(k==='sel'){H.sample=false}H[k]=v;if(k==='loop'){if(H.a)H.a.loop=v;drawHands();return}drawHands();prepare(true)};
 /* reserva: se o navegador não conseguir montar a faixa, toca frase a frase */
 async function legacyLoop(tok){const alive=()=>H&&H.on&&H.tok===tok;const g=GAPS[H.mode][H.gap];H.i=H.i||0;
