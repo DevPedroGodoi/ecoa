@@ -50,7 +50,8 @@ Frases que ainda não têm áudio continuam funcionando: o app usa a voz do nave
 ## Trocar pelas gravações de locutores
 
 1. O locutor grava cada linha do `roteiro_locucao.csv` e entrega os arquivos com o **mesmo nome** da coluna `arquivo`.
-   A versão lenta deve manter a mesma melodia da normal, só mais devagar, com meio segundo de silêncio no começo e no fim.
+   A versão normal é calma, de estudo (como um professor falando claro, não a fala corrida do dia a dia).
+   A versão lenta deve manter a mesma melodia da normal, só ainda mais devagar, com meio segundo de silêncio no começo e no fim.
 2. Converta para MP3 mono, 24 kHz, e coloque em `audio/`, substituindo os atuais:
    `ffmpeg -i gravacao.wav -ac 1 -ar 24000 -b:a 56k audio/NOME.mp3`
 3. As durações no mapa ficam um pouco diferentes. Para ajustar o karaokê, apague `ferramentas/audio.json`

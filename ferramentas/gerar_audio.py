@@ -17,7 +17,7 @@ MAN = os.path.join(AQUI, "audio.json")
 MOD = os.path.join(AQUI, "modelos")
 
 VOZ_EN, VOZ_PT = "af_heart", "pf_dora"   # não troque: a consistência da voz é parte do método
-VEL = {"n_adulto": 1.0, "n_crianca": 0.92, "lenta": 0.74, "palavra": 0.88, "pt": 1.0}
+VEL = {"n_adulto": 0.74, "n_crianca": 0.74, "lenta": 0.6, "palavra": 0.8, "pt": 1.0}
 
 os.makedirs(OUT, exist_ok=True)
 k = Kokoro(os.path.join(MOD, "kokoro-v1.0.onnx"), os.path.join(MOD, "voices-v1.0.bin"))
