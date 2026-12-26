@@ -984,7 +984,7 @@ Na primeira mensagem, "fb" é null e você abre a cena. "hint" traz 2 respostas 
 function pfClean(mode,r){if(!r||typeof r!=='object'||Array.isArray(r))return null;if(s_(r.off))return{off:s_(r.off,300)};
   if(mode==='duvida'){const tip=s_(r.tip,800);return tip?{tip,ex:(Array.isArray(r.ex)?r.ex:[]).map(line_).filter(x=>x.en).slice(0,3)}:null}
   const l=line_(r);if(!l.en)return null;
-  if(mode==='conversa'){const f=r.fb&&typeof r.fb==='object'?{ok:!!r.fb.ok,fix:s_(r.fb.fix,160),note:s_(r.fb.note,220)}:null;return{...l,fb:f,hint:(Array.isArray(r.hint)?r.hint:[]).map(line_).filter(x=>x.en).slice(0,3),end:!!r.end}}
+  if(mode==='conversa'){const g=r.fb&&typeof r.fb==='object'?r.fb:(typeof r.ok==='boolean'&&(r.note||r.fix))?r:null;const f=g?{ok:!!g.ok,fix:s_(g.fix,160),note:s_(g.note,220)}:null;return{...l,fb:f,hint:(Array.isArray(r.hint)?r.hint:[]).map(line_).filter(x=>x.en).slice(0,3),end:!!r.end}}
   return{...l,tip:s_(r.tip,400),vars:(Array.isArray(r.vars)?r.vars:[]).map(line_).filter(x=>x.en).slice(0,2),emoji:s_(r.emoji,8),key:s_(r.key,30)}}
 /* req: {mode,q,kid} ou {mode:'conversa',sc,turns} */
 async function pfAsk(req,chat){pfStop();const ctl=new AbortController();pfCtl=ctl;
