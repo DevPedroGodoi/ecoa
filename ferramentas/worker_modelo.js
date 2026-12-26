@@ -5,8 +5,17 @@
 
 // Sites que podem usar este servidor. Outros endereços são recusados.
 const ORIGENS = ["https://devpedrogodoi.github.io", "http://localhost:8765"];
-// Modelo de IA (cobra da cota grátis diária da Cloudflare; ao acabar, o servidor responde "daily_limit").
-const MODELO = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
+// Modelos de IA permitidos (todos usam a cota grátis diária da Cloudflare; ao acabar, o servidor responde "daily_limit").
+// O app escolhe um deles pelo número ("m"); sem número, usa o primeiro.
+const MODELOS = [
+  "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+  "@cf/openai/gpt-oss-120b",
+  "@cf/openai/gpt-oss-20b",
+  "@cf/meta/llama-4-scout-17b-16e-instruct",
+  "@cf/mistralai/mistral-small-3.1-24b-instruct",
+  "@cf/qwen/qwen3-30b-a3b-fp8",
+  "@cf/google/gemma-3-12b-it",
+];
 // Limite por pessoa (endereço de internet): no máximo 40 perguntas a cada 10 minutos.
 const JANELA = 10 * 60 * 1000, MAX_POR_JANELA = 40;
 
@@ -57,21 +66,36 @@ export default {
       messages = [{ role: "user", content: pfPrompt(b.mode, q, !!b.kid) }];
     } else return out({ error: "bad_request" }, 400);
 
+    const modelo = MODELOS[Number.isInteger(b.m) && b.m >= 0 && b.m < MODELOS.length ? b.m : 0];
     for (let tentativa = 0; tentativa < 2; tentativa++) {
       let r;
-      try { r = await env.AI.run(MODELO, { messages, max_tokens: 700, temperature: 0.4 }); }
+      try { r = await env.AI.run(modelo, { messages, max_tokens: 1200, temperature: 0.3 }); }
       catch (e) {
         const m = String(e && e.message || e);
         if (/4006|daily free allocation|neurons/i.test(m)) return out({ error: "daily_limit" }, 429);
         if (tentativa) return out({ error: "upstream" }, 502);
         continue;
       }
-      const v = lerJSON(r && r.response);
+      const v = lerJSON(textoDe(r));
       if (v) return out({ ok: true, r: v });
     }
     return out({ error: "bad_json" }, 502);
   },
 };
+
+// Os modelos devolvem o texto em formatos diferentes.
+function textoDe(r) {
+  if (!r) return null;
+  if (r.response !== undefined && r.response !== null) return r.response;
+  if (typeof r.output_text === "string") return r.output_text;
+  const c = r.choices && r.choices[0] && r.choices[0].message && r.choices[0].message.content;
+  if (c) return c;
+  if (Array.isArray(r.output)) {
+    const t = r.output.filter(o => o && o.type === "message").flatMap(o => o.content || []).map(p => p && p.text || "").join("");
+    if (t) return t;
+  }
+  return typeof r === "string" ? r : null;
+}
 
 function lerJSON(x) {
   if (x && typeof x === "object") return x;
