@@ -944,7 +944,7 @@ ACT.pronhelp=()=>{const d=document.createElement('div');d.className='dlg';
 let ai=null,pfDead='',pfCtl=null;
 if(C?.use)C.use('sample').then(s=>{if(s){ai=s;if(R.screen==='home')V.home()}}).catch(()=>{});
 /* fora do Claude: servidor gratuito do Professor (Cloudflare Workers AI). Vazio = professor escondido. */
-const PROF_URL='';
+const PROF_URL='https://ecoa-professor.feliposantos.workers.dev/';
 function remoteAI(url){return{remote:true,async json(req,o){let r,j=null;
   try{r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(req),signal:o?.signal})}catch(e){throw{code:o?.signal?.aborted?'cancelled':'upstream_error'}}
   try{j=await r.json()}catch(e){}if(r.ok&&j?.ok)return j.r;const er=j?.error;
