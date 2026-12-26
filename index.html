@@ -90,7 +90,7 @@ label.f{display:grid;gap:6px;font-weight:700}
 /* lição */
 .lesson{min-height:100%;display:flex;flex-direction:column}
 .lt{display:flex;align-items:center;gap:14px;padding:14px max(16px,4vw)}
-.x{width:44px;height:44px;border-radius:50%;border:0;background:var(--card);box-shadow:inset 0 0 0 2px var(--line);font-size:24px;line-height:1;cursor:pointer;flex:none}
+.x{width:44px;height:44px;display:grid;place-items:center;padding:0;color:var(--ink);border-radius:50%;border:0;background:var(--card);box-shadow:inset 0 0 0 2px var(--line);font-size:24px;line-height:1;cursor:pointer;flex:none}
 .cnt{font-weight:700;color:var(--mute);font-size:14px;flex:none}
 .stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:16px max(16px,4vw) 24px;text-align:center;max-width:760px;margin:0 auto;width:100%}
 .tag{font-weight:800;font-size:14px;color:var(--brand2);background:var(--soft);padding:4px 12px;border-radius:999px}
@@ -138,10 +138,12 @@ body.kid .tag{color:light-dark(#7a5600,#ffd96b)}
 .tip{font-size:14px;color:var(--mute);font-weight:600}
 .hl{color:var(--brand2);background:var(--soft);padding:0 6px;border-radius:6px}
 /* pronúncia aproximada */
-.pron{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 10px;color:var(--mute);font-size:clamp(16px,2.6vw,19px);font-weight:600;line-height:1.3;margin-top:-6px}
+.pron{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;color:var(--mute);font-size:clamp(16px,2.6vw,19px);font-weight:600;line-height:1.3;margin-top:-6px}
 .pron .pk{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--brand2);background:var(--soft);padding:3px 9px;border-radius:999px}
 body.kid .pron .pk{color:light-dark(#7a5600,#ffd96b)}
-.pron .pv{font-style:italic}
+.pron .pv{font-style:italic;text-wrap:balance}
+.pron .ph{display:inline-flex;align-items:center;gap:6px}
+.pron .ph .pq{width:22px;height:22px;font-size:12px}
 .pq{width:26px;height:26px;border-radius:50%;border:0;background:transparent;box-shadow:inset 0 0 0 2px var(--line);color:var(--mute);font-weight:800;font-size:13px;cursor:pointer;padding:0;line-height:1;display:grid;place-items:center}
 .pron.sm{display:block;justify-content:flex-start;font-size:14px;margin:2px 0 0}
 body.nopron .pron{display:none}
@@ -154,8 +156,9 @@ body.nopron .pron{display:none}
 .pfh h3{font-size:22px;margin:10px 0 6px}
 @media(max-width:560px){.pfh{grid-template-columns:1fr}}
 .pf{min-height:100dvh;display:flex;flex-direction:column;max-width:780px;margin:0 auto}
-.pft{display:flex;gap:6px;padding:0 max(16px,4vw) 6px;overflow-x:auto}
-.pft button{flex:1;min-height:44px;border-radius:999px;border:0;background:var(--card);box-shadow:inset 0 0 0 2px var(--line);font-weight:700;cursor:pointer;white-space:nowrap;padding:0 14px}
+.x svg{width:22px;height:22px;display:block}
+.pft{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:0 max(16px,4vw) 6px}
+.pft button{min-width:0;min-height:44px;border-radius:999px;border:0;background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 2px var(--line);font-weight:700;font-size:clamp(13px,3.6vw,16px);cursor:pointer;white-space:nowrap;padding:0 6px;text-align:center;display:flex;align-items:center;justify-content:center}
 .pft button[aria-selected=true]{background:var(--ink);color:var(--bg);box-shadow:none}
 .pfl{flex:1;display:flex;flex-direction:column;gap:18px;padding:14px max(16px,4vw) 24px}
 .pfc{display:flex;flex-direction:column;gap:10px;scroll-margin-top:12px}
@@ -788,12 +791,12 @@ ${aiOK(p)?`<button class="game" style="background:#ffc2d4" data-a="prof" ${up?'d
 <p class="mute" style="margin-top:10px">${P.stickers.length} de ${STICKERS.length} adesivos. Complete missões para ganhar mais!</p></div></section>`}
 ACT.isle=b=>{const p=curP(),P=prog(p);const i=K_ISLES.findIndex(t=>t.id===b.dataset.id);if(!isleOpen(P,i))return toast('Aprenda as frases da ilha anterior para abrir esta!');go('island',{isle:b.dataset.id})};
 
-V.island=()=>{const p=curP(),P=prog(p),t=K_ISLES.find(x=>x.id===R.isle);app.innerHTML=`<div class="wrap" style="max-width:760px"><div class="top"><button class="x" data-a="go" data-to="home" aria-label="Voltar">←</button><h1 style="font-size:32px;flex:1">${t.name}</h1><span style="font-size:44px">${t.pic}</span></div>
+V.island=()=>{const p=curP(),P=prog(p),t=K_ISLES.find(x=>x.id===R.isle);app.innerHTML=`<div class="wrap" style="max-width:760px"><div class="top"><button class="x" data-a="go" data-to="home" aria-label="Voltar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1 style="font-size:32px;flex:1">${t.name}</h1><span style="font-size:44px">${t.pic}</span></div>
 <div class="list">${t.items.map(x=>{const c=P.cards[x.id];return `<div class="li"><span class="e">${x.pic}</span><div class="t"><b>${c?esc(x.en):'???'}</b>${c?pronLine(x.en,0,1):''}<span class="mute small">${c?esc(x.pt):'Frase nova: descubra na missão'}</span></div>${c?`<button class="play" data-a="say" data-say="${esc(x.en)}" aria-label="Ouvir">${IC.spk}</button>`:''}</div>`}).join('')}</div>
 <div class="row" style="margin:22px 0 40px"><button class="btn main" data-a="focusisle">${P.focus===t.id?'Esta ilha já está em foco':'Treinar esta ilha primeiro'}</button></div></div>`};
 ACT.focusisle=()=>{const P=prog(curP());P.focus=R.isle;save();toast('Próximas frases virão desta ilha');go('home')};
 
-V.album=()=>{const P=prog(curP());app.innerHTML=`<div class="wrap" style="max-width:760px"><div class="top"><button class="x" data-a="go" data-to="home" aria-label="Voltar">←</button><h1 style="font-size:32px;flex:1">Meu álbum</h1><span class="pill">${P.stickers.length}/${STICKERS.length}</span></div>
+V.album=()=>{const P=prog(curP());app.innerHTML=`<div class="wrap" style="max-width:760px"><div class="top"><button class="x" data-a="go" data-to="home" aria-label="Voltar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1 style="font-size:32px;flex:1">Meu álbum</h1><span class="pill">${P.stickers.length}/${STICKERS.length}</span></div>
 <div class="card" style="margin-bottom:40px"><div class="stk" style="justify-content:center;gap:14px">${STICKERS.map(s=>P.stickers.includes(s)?`<span class="st" style="width:76px;height:76px;font-size:44px">${s}</span>`:`<span class="st no" style="width:76px;height:76px">?</span>`).join('')}</div>
 <p class="mute" style="text-align:center;margin-top:18px">Cada missão completa dá um adesivo novo. Jogos sem nenhum erro também!</p></div></div>`};
 function giveSticker(P){const left=STICKERS.filter(s=>!P.stickers.includes(s));if(!left.length)return null;const s=left[Math.floor(Math.random()*left.length)];P.stickers.push(s);return s}
@@ -925,7 +928,7 @@ function gEnd(){const P=prog(curP());P.stars+=G.stars;const perfect=G.miss===0;c
 
 /* ============ PRONÚNCIA APROXIMADA ============ */
 const pronOn=()=>curP()?.pron!==false;
-function pronLine(t,given,sm){const v=given||PRON[t];if(!v)return'';return sm?`<span class="pron sm"><span class="pv">${esc(v)}</span></span>`:`<p class="pron"><span class="pk">Como soa</span><span class="pv">${esc(v)}</span><button class="pq" type="button" data-a="pronhelp" aria-label="Como ler a pronúncia">?</button></p>`}
+function pronLine(t,given,sm){const v=given||PRON[t];if(!v)return'';return sm?`<span class="pron sm"><span class="pv">${esc(v)}</span></span>`:`<p class="pron"><span class="ph"><span class="pk">Como soa</span><button class="pq" type="button" data-a="pronhelp" aria-label="Como ler a pronúncia">?</button></span><span class="pv">${esc(v)}</span></p>`}
 ACT.pronhelp=()=>{const d=document.createElement('div');d.className='dlg';
   d.innerHTML=`<div class="card" role="dialog" aria-modal="true" aria-labelledby="phh"><h3 id="phh" style="font-size:22px">Como ler a pronúncia</h3>
   <p>É o inglês escrito do jeito que um brasileiro leria. Use como apoio para começar: o áudio é sempre a referência.</p>
@@ -1021,7 +1024,7 @@ function savePhrase(l,x={}){const p=curP(),P=prog(p),kid=p.type==='kid';P.custom
 ACT.prof=()=>{const p=curP();if(kidTimeUp(p))return go('limit');go('prof')};
 V.prof=()=>{const p=curP();if(!p)return go('pick');const st=pfState(),kid=p.type==='kid';if(kid)st.mode='como';
   const tabs=kid?'':`<div class="pft" role="tablist" aria-label="Modo">${[['como','Como se fala'],['duvida','Tirar dúvida'],['conversa','Conversar']].map(([k,l])=>`<button role="tab" aria-selected="${st.mode===k}" data-a="pfmode" data-m="${k}">${l}</button>`).join('')}</div>`;
-  app.innerHTML=`<div class="pf"><div class="lt"><button class="x" data-a="go" data-to="home" aria-label="Voltar">←</button><b style="flex:1;font-size:19px">${kid?'Pergunte ao Tico':'Professor Ecoa'}</b></div>${tabs}<div class="pfl" id="pfl"></div>${pfComposer(st,kid)}</div>`;
+  app.innerHTML=`<div class="pf"><div class="lt"><button class="x" data-a="go" data-to="home" aria-label="Voltar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><b style="flex:1;font-size:19px">${kid?'Pergunte ao Tico':'Professor Ecoa'}</b></div>${tabs}<div class="pfl" id="pfl"></div>${pfComposer(st,kid)}</div>`;
   const list=$('#pfl'),th=st.th[st.mode];
   if(pfDead)list.append(elOf(`<div class="card pfa err"><p>${esc(pfDead)}</p></div>`));
   else if(!th.length)list.append(pfEmpty(st,kid));
