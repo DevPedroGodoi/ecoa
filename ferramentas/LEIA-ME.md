@@ -56,3 +56,13 @@ Frases que ainda não têm áudio continuam funcionando: o app usa a voz do nave
    `ffmpeg -i gravacao.wav -ac 1 -ar 24000 -b:a 56k audio/NOME.mp3`
 3. As durações no mapa ficam um pouco diferentes. Para ajustar o karaokê, apague `ferramentas/audio.json`
    e rode o gerador de novo **só depois** de copiar as gravações (ou peça para o Claude recalcular as durações).
+
+## Funcionar sem internet (sw.js)
+
+O arquivo `sw.js` guarda o app e todos os áudios no celular, para as lições funcionarem sem internet.
+Ele é gerado: **sempre que mudar o `index.html`, a `privacidade.html` ou os áudios, rode**
+
+    node ferramentas/gerar_sw.js
+
+e publique o `sw.js` novo junto. Sem isso o app continua funcionando, mas quem já instalou só recebe
+os áudios novos depois que o `sw.js` mudar.

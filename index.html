@@ -739,7 +739,7 @@ ${kid?`<label class="f" for="lim-${p.id}" style="max-width:320px">Limite diário
 </div>`}).join('')}</div>
 <div class="row" style="margin:20px 0"><button class="btn main" data-a="go" data-to="addp">Adicionar perfil</button><button class="btn" data-a="sound">${S.sound?'Desligar':'Ligar'} efeitos sonoros</button></div>
 <div class="card" style="margin-bottom:40px;display:grid;gap:10px"><h3 style="font-size:20px">Privacidade das crianças</h3>
-<p>${INC?'Nenhum áudio é gravado ou guardado. O microfone só transforma a fala em texto, na hora, para conferir a frase.':'O app não grava nem guarda áudio. Para conferir a frase, o reconhecimento de voz do próprio navegador (Google no Chrome, Apple no Safari) transforma a fala em texto na hora.'} Perfis infantis não têm e-mail, anúncios, chat com outras pessoas nem ranking.${ai?(ai.remote?' O professor com IA responde por um servidor de IA da Cloudflare, e as perguntas não ficam guardadas no app.':' O professor com IA usa o Claude da conta de quem pergunta, e as perguntas não ficam guardadas no app.'):''}</p>
+<p>${INC?'Nenhum áudio é gravado ou guardado. O microfone só transforma a fala em texto, na hora, para conferir a frase.':'O app não grava nem guarda áudio. Para conferir a frase, o reconhecimento de voz do próprio navegador (Google no Chrome, Apple no Safari) transforma a fala em texto na hora.'} Perfis infantis não têm e-mail, anúncios, chat com outras pessoas nem ranking.${ai?(ai.remote?' O professor com IA responde por um servidor de IA da Cloudflare, e as perguntas não ficam guardadas no app.':' O professor com IA usa o Claude da conta de quem pergunta, e as perguntas não ficam guardadas no app.'):''}${INC?'':' <a href="privacidade.html" target="_blank" rel="noopener" style="color:var(--brand2);font-weight:700">Política de privacidade</a>'}</p>
 <p class="small mute">${INC?'Os dados de progresso ficam na conta da família e neste aparelho.':'Os dados de progresso ficam só neste aparelho.'}</p>
 <div><button class="btn ghost" data-a="wipe" style="color:var(--bad)">Apagar todos os dados da família</button></div></div></div>`;
 app.querySelectorAll('[data-limit]').forEach(s=>s.onchange=()=>{const p=S.profiles.find(x=>x.id===s.dataset.limit);p.limit=+s.value;save();toast('Limite salvo')});
@@ -950,10 +950,12 @@ if(C?.use)C.use('sample').then(s=>{if(s){ai=s;if(R.screen==='home')V.home()}}).c
 const PROF_URL='https://ecoa-professor.feliposantos.workers.dev/';
 const PROF_M=4; // qual modelo do servidor usar (lista MODELOS em ferramentas/worker_modelo.js)
 function remoteAI(url){return{remote:true,async json(req,o){let r,j=null;
-  try{r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...req,m:PROF_M}),signal:o?.signal})}catch(e){throw{code:o?.signal?.aborted?'cancelled':'upstream_error'}}
+  try{r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...req,m:PROF_M}),signal:o?.signal})}catch(e){throw{code:o?.signal?.aborted?'cancelled':navigator.onLine===false?'offline':'upstream_error'}}
   try{j=await r.json()}catch(e){}if(r.ok&&j?.ok)return j.r;const er=j?.error;
   throw{code:er==='daily_limit'?'daily_limit':er==='busy'?'rate_limited':er==='bad_json'?'invalid_json':'upstream_error'}}}}
 if(!INC&&PROF_URL)ai=remoteAI(PROF_URL);
+/* funcionar sem internet (só fora do Claude): sw.js guarda o app e os áudios no aparelho */
+if(!INC&&'serviceWorker' in navigator&&/^https:|^http:\/\/localhost/.test(location.href))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 const aiOK=p=>!!ai&&!pfDead&&!!p&&(p.type!=='kid'||p.ai===true);
 const PF={};
 function pfState(){const p=curP();return PF[p.id]||(PF[p.id]={mode:'como',th:{como:[],duvida:[],conversa:[]},conv:null})}
@@ -995,6 +997,7 @@ async function pfAsk(req,chat){pfStop();const ctl=new AbortController();pfCtl=ct
     const sc=SCN.find(s=>s[0]===req.sc);const input=req.mode==='conversa'?[{role:'user',content:convRules(sc)+'\n\nComece a cena agora.'},...req.turns]:pfPrompt(req.mode,req.q,req.kid);
     return await ai.json(input,{signal:ctl.signal,effort:'low',...(chat?{cache:false}:{})})}finally{if(pfCtl===ctl)pfCtl=null}}
 function pfErr(e){const c=e?.code||'';
+  if(c==='offline')return'Sem internet agora. As lições e o Ouvir no fone funcionam sem internet, mas o professor precisa de conexão.';
   if(['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed'].includes(c)){pfDead=c==='not_granted'?'O professor precisa da sua autorização para usar o Claude. Ela pode ser dada no menu de permissões deste app.':'O professor não está disponível nesta conta do Claude.';return pfDead}
   if(c==='cancelled')return'';
   if(c==='daily_limit')return'O professor gratuito chegou ao limite de perguntas de hoje. Ele volta a responder a partir das 21h (horário de Brasília).';
