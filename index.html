@@ -945,7 +945,7 @@ let ai=null,pfDead='',pfCtl=null;
 if(C?.use)C.use('sample').then(s=>{if(s){ai=s;if(R.screen==='home')V.home()}}).catch(()=>{});
 /* fora do Claude: servidor gratuito do Professor (Cloudflare Workers AI). Vazio = professor escondido. */
 const PROF_URL='https://ecoa-professor.feliposantos.workers.dev/';
-const PROF_M=0; // qual modelo do servidor usar (lista MODELOS em ferramentas/worker_modelo.js)
+const PROF_M=4; // qual modelo do servidor usar (lista MODELOS em ferramentas/worker_modelo.js)
 function remoteAI(url){return{remote:true,async json(req,o){let r,j=null;
   try{r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...req,m:PROF_M}),signal:o?.signal})}catch(e){throw{code:o?.signal?.aborted?'cancelled':'upstream_error'}}
   try{j=await r.json()}catch(e){}if(r.ok&&j?.ok)return j.r;const er=j?.error;
@@ -1087,7 +1087,7 @@ async function convCall(st){const cv=st.conv;if(!cv)return;const th=st.th.conver
   let r=null,err='';
   try{r=pfClean('conversa',await pfAsk({mode:'conversa',sc:cv.sc[0],turns:cv.turns},true));if(!r||r.off)throw{code:'invalid_json'}}catch(e){err=pfErr(e);r=null;if(e?.code==='cancelled')err='Resposta interrompida.'}
   if(st.conv!==cv)return;th.splice(th.indexOf(w),1);
-  if(r){cv.turns.push({role:'assistant',content:JSON.stringify({fb:r.fb,en:r.en,pt:r.pt,end:r.end})});
+  if(r){cv.turns.push({role:'assistant',content:JSON.stringify({fb:r.fb,en:r.en,pt:r.pt,pron:r.pron,hint:r.hint,end:r.end})});
     const me=[...th].reverse().find(x=>x.who==='me');if(me&&r.fb)me.fb=r.fb;
     const a={id:'a'+Date.now(),who:'ai',mode:'conversa',r,fb:me?.fb};th.push(a);
     if(r.end||cv.turns.filter(t=>t.role==='user').length>=9){cv.done=true;th.push({id:'e'+Date.now(),who:'end',mode:'conversa'})}}
