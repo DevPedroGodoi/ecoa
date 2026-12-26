@@ -955,7 +955,8 @@ function remoteAI(url){return{remote:true,async json(req,o){let r,j=null;
   throw{code:er==='daily_limit'?'daily_limit':er==='busy'?'rate_limited':er==='bad_json'?'invalid_json':'upstream_error'}}}}
 if(!INC&&PROF_URL)ai=remoteAI(PROF_URL);
 /* funcionar sem internet (só fora do Claude): sw.js guarda o app e os áudios no aparelho */
-if(!INC&&'serviceWorker' in navigator&&/^https:|^http:\/\/localhost/.test(location.href))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if(!INC&&'serviceWorker' in navigator&&/^https:|^http:\/\/localhost/.test(location.href)){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(r=>r.active?.postMessage('audios')).catch(()=>{}));
+  navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='offline-ok'){try{if(localStorage.getItem('ecoa-offline'))return;localStorage.setItem('ecoa-offline','1')}catch(x){}toast('Pronto: o Ecoa já funciona sem internet neste aparelho.')}})}
 const aiOK=p=>!!ai&&!pfDead&&!!p&&(p.type!=='kid'||p.ai===true);
 const PF={};
 function pfState(){const p=curP();return PF[p.id]||(PF[p.id]={mode:'como',th:{como:[],duvida:[],conversa:[]},conv:null})}

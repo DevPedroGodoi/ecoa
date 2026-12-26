@@ -30,6 +30,9 @@ async function baixarAudios() {
         try { const r = await fetch(u); if (r.ok) await c.put(u, r); } catch (e) {}
       }));
     }
+    let falta = 0;
+    for (const f of AUDIOS) if (!(await c.match(new URL("audio/" + f, self.registration.scope).href))) falta++;
+    if (!falta) for (const cl of await self.clients.matchAll({ includeUncontrolled: true })) cl.postMessage("offline-ok");
   } finally { baixando = false; }
 }
 self.addEventListener("message", e => { if (e.data === "audios") baixarAudios(); });
